@@ -19,7 +19,7 @@
 
 </div>
 
-Pure asyncio MQTT 3.1.1 and 5.0 for Python 3.10+, with deterministic
+Pure asyncio MQTT 3.1.1 and 5.0 for Python 3.11+, with deterministic
 subscription routing, bounded queues, and correlation-safe request/response.
 
 ## What is MQTT?
