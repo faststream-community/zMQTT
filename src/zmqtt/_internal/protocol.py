@@ -643,7 +643,8 @@ class MQTTProtocol:
         try:
             await wait_for(asyncio.shield(future), timeout=timeout)
         except asyncio.TimeoutError as e:
-            self._ping_waiters.remove(future)
+            if future in self._ping_waiters:
+                self._ping_waiters.remove(future)
             msg = "PINGRESP not received within timeout"
             raise MQTTTimeoutError(msg) from e
         return loop.time() - t0

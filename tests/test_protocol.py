@@ -13,10 +13,11 @@ from typing import Literal
 import pytest
 
 from zmqtt import MQTTClient
+from zmqtt._internal import protocol as protocol_module
 from zmqtt._internal.packets.codec import AnyPacket, encode
 from zmqtt._internal.packets.connect import ConnAck, Connect
 from zmqtt._internal.packets.disconnect import Disconnect
-from zmqtt._internal.packets.ping import PingReq
+from zmqtt._internal.packets.ping import PingReq, PingResp
 from zmqtt._internal.packets.properties import ConnAckProperties, PublishProperties
 from zmqtt._internal.packets.publish import PubAck, PubComp, Publish, PubRec, PubRel
 from zmqtt._internal.packets.reader import PacketBuffer
@@ -177,6 +178,21 @@ async def test_ping_timeout_raises() -> None:
     ping_task = asyncio.create_task(protocol._ping_loop())
     with pytest.raises(MQTTTimeoutError):
         await ping_task
+
+
+async def test_ping_timeout_with_late_pingresp(monkeypatch: pytest.MonkeyPatch) -> None:
+    protocol, _ = make_protocol()
+
+    async def expire_after_pingresp(waiter: asyncio.Future[None], timeout: float | None) -> None:
+        assert timeout == 1.0
+        await protocol._dispatch(PingResp())
+        await waiter
+        raise asyncio.TimeoutError
+
+    monkeypatch.setattr(protocol_module, "wait_for", expire_after_pingresp)
+
+    with pytest.raises(MQTTTimeoutError, match="PINGRESP not received within timeout"):
+        await protocol.ping(timeout=1.0)
 
 
 @pytest.mark.parametrize(
