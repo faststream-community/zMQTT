@@ -603,7 +603,8 @@ class MQTTClient:
                 broker assign one.
             keepalive: Keepalive interval in seconds. ``0`` disables keepalive.
             clean_session: Start with a clean session (MQTT 3.1.1) or discard any
-                existing session state on connect.
+                existing session state on connect. With MQTT 3.1.1, ``False``
+                requires a non-empty ``client_id``.
             username: Optional username for broker authentication.
             password: Optional plain-text password for broker authentication.
             will: Last Will published by the broker if the connection closes
@@ -663,7 +664,8 @@ class MQTTClient:
 
         Raises:
             ValueError: If a CONNECT property value is out of range or a User
-                Property string is not a valid MQTT UTF-8 string.
+                Property string is not a valid MQTT UTF-8 string, or if MQTT
+                3.1.1 is used with an empty client ID and ``clean_session=False``.
             TypeError: If *user_properties* holds anything but string pairs.
             RuntimeError: If an MQTT 5.0-only option is used with MQTT 3.1.1.
         """
@@ -675,6 +677,9 @@ class MQTTClient:
             raise ValueError(msg)
         if not session_replay_timeout > 0:
             msg = "session_replay_timeout must be positive"
+            raise ValueError(msg)
+        if version == "3.1.1" and not client_id and not clean_session:
+            msg = "clean_session=False requires a non-empty client_id in MQTT 3.1.1"
             raise ValueError(msg)
         if will is not None and will.properties is not None and version != "5.0":
             msg = "will properties require MQTT 5.0"
