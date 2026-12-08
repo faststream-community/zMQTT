@@ -399,7 +399,7 @@ class BrokerTestBase(abc.ABC):
                     await publisher.publish(topic, b"after-reconnect")
                     try:
                         msg = await asyncio.wait_for(sub.get_message(), timeout=0.1)
-                    except asyncio.TimeoutError:
+                    except TimeoutError:
                         await asyncio.sleep(0.1)
                     else:
                         break
@@ -944,7 +944,7 @@ class BrokerTestBase(abc.ABC):
                     await publisher.publish(topic, b"reconnected")
                     try:
                         message = await asyncio.wait_for(subscription.get_message(), timeout=0.1)
-                    except asyncio.TimeoutError:
+                    except TimeoutError:
                         continue
                     break
                 else:
@@ -1027,7 +1027,7 @@ class BrokerTestBase(abc.ABC):
                 await publisher.publish(topic, b"probe")
                 try:
                     await asyncio.wait_for(sub.get_message(), timeout=0.1)
-                except asyncio.TimeoutError:
+                except TimeoutError:
                     continue
                 break
             else:
