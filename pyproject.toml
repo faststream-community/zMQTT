@@ -36,7 +36,7 @@ Issues = "https://github.com/faststream-community/zMQTT/issues"
 
 
 [build-system]
-requires = ["uv_build>=0.9.7,<0.11.0"]
+requires = ["uv_build>=0.13.0,<0.15"]
 build-backend = "uv_build"
 
 [dependency-groups]
