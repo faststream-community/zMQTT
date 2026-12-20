@@ -8,9 +8,9 @@ import os
 import ssl
 from collections.abc import AsyncIterator, Awaitable, Callable, Sequence
 from dataclasses import dataclass
-from typing import Final, Literal, Protocol, overload
+from typing import Final, Literal, Protocol, Self, overload
 
-from zmqtt._internal._compat import Self, defer_cancellation, wait_for
+from zmqtt._internal._compat import defer_cancellation, wait_for
 from zmqtt._internal.packets.auth import Auth
 from zmqtt._internal.packets.connect import ConnAck, Connect, Will
 from zmqtt._internal.packets.properties import (
@@ -1087,7 +1087,7 @@ class MQTTClient:
         while True:
             try:
                 await self._connect()
-            except (OSError, MQTTTimeoutError, MQTTConnectError) as e:  # noqa: PERF203
+            except (OSError, MQTTTimeoutError, MQTTConnectError) as e:
                 if isinstance(e, MQTTConnectError) and not self._retries_refusal(e):
                     raise
                 attempt += 1

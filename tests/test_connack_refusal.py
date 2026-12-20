@@ -2,12 +2,11 @@
 
 import asyncio
 from collections.abc import Callable
-from typing import Literal
+from typing import Literal, Self
 
 import pytest
 
 from zmqtt import MQTTClient, MQTTConnectError, MQTTDisconnectedError, ReconnectConfig
-from zmqtt._internal._compat import Self
 from zmqtt._internal.packets.codec import encode
 from zmqtt._internal.packets.connect import ConnAck
 from zmqtt._internal.packets.ping import PingResp

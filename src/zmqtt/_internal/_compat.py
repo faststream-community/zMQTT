@@ -6,12 +6,7 @@ import sys
 from collections.abc import AsyncGenerator, Awaitable
 from typing import Any, TypeVar
 
-if sys.version_info >= (3, 11):
-    from typing import Self
-else:
-    from typing_extensions import Self
-
-__all__ = ("Self", "defer_cancellation", "wait_for")
+__all__ = ("defer_cancellation", "wait_for")
 
 _T = TypeVar("_T")
 
@@ -41,7 +36,7 @@ else:
         try:
             return task.result()
         except asyncio.CancelledError as e:
-            raise asyncio.TimeoutError from e
+            raise TimeoutError from e
 
     async def _cancel_and_wait(task: asyncio.Future[Any]) -> None:
         task.cancel()
@@ -50,26 +45,17 @@ else:
             task.exception()  # mark retrieved: the caller reports its own outcome
 
 
-if sys.version_info >= (3, 11):
-
-    @contextlib.asynccontextmanager
-    async def defer_cancellation() -> AsyncGenerator[None, None]:
-        """Temporarily remove pending cancellations, restore them after cleanup."""
-        task = asyncio.current_task()
-        cancels = task.cancelling() if task else 0
+@contextlib.asynccontextmanager
+async def defer_cancellation() -> AsyncGenerator[None, None]:
+    """Temporarily remove pending cancellations, restore them after cleanup."""
+    task = asyncio.current_task()
+    cancels = task.cancelling() if task else 0
+    for _ in range(cancels):
+        if task:
+            task.uncancel()
+    try:
+        yield
+    finally:
         for _ in range(cancels):
             if task:
-                task.uncancel()
-        try:
-            yield
-        finally:
-            for _ in range(cancels):
-                if task:
-                    task.cancel()
-
-else:
-
-    @contextlib.asynccontextmanager
-    async def defer_cancellation() -> AsyncGenerator[None, None]:
-        """No-op on Python < 3.11: cancelling()/uncancel() are not available."""
-        yield
+                task.cancel()

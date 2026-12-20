@@ -233,7 +233,7 @@ class MQTTProtocol:
             # No asyncio.shield (unlike ping): on timeout the transport is closed and
             # replaced by _connect_with_retry, so keeping the read coroutine alive is pointless.
             return await wait_for(self._await_connack(), timeout=self._connect_timeout)
-        except asyncio.TimeoutError as e:
+        except TimeoutError as e:
             msg = "CONNACK not received within timeout"
             raise MQTTTimeoutError(msg) from e
 
@@ -642,7 +642,7 @@ class MQTTProtocol:
         log.debug("Sent PINGREQ")
         try:
             await wait_for(asyncio.shield(future), timeout=timeout)
-        except asyncio.TimeoutError as e:
+        except TimeoutError as e:
             if future in self._ping_waiters:
                 self._ping_waiters.remove(future)
             msg = "PINGRESP not received within timeout"

@@ -50,7 +50,7 @@ class StreamTransport:
         try:
             self._writer.write(data)
             await wait_for(self._writer.drain(), timeout=_DRAIN_TIMEOUT_SECONDS)
-        except (OSError, asyncio.TimeoutError) as exc:
+        except (TimeoutError, OSError) as exc:
             # The file descriptor is released by close(), same as on the read side.
             self._closed = True
             msg = "Connection lost"

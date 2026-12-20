@@ -8,17 +8,14 @@ license-files = ["LICENSE"]
 authors = [
     { name = "borisalekseev", email = "i.borisalekseev@gmail.com" }
 ]
-requires-python = ">=3.10"
-dependencies = [
-    "typing_extensions>=4.4,<5; python_version < '3.11'",
-]
+requires-python = ">=3.11"
+dependencies = []
 keywords = ["mqtt", "mqtt5", "iot", "python-mqtt", "zmqtt"]
 classifiers = [
     "Development Status :: 3 - Alpha",
     "Intended Audience :: Developers",
     "License :: OSI Approved :: MIT License",
     "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
@@ -61,17 +58,18 @@ docs = [
 [tool.mypy]
 strict = true
 files = ["src", "tests"]
-python_version = "3.10"
+python_version = "3.11"
 
 [tool.ruff]
 src = ["src"]
 include = ["src/**.py", "tests/**.py"]
-target-version = "py310"
+target-version = "py311"
 line-length = 120
 
 [tool.ruff.lint]
 select = ["ALL"]
-ignore = ["D", "COM812", "TC001"]
+# Public APIs and the compatibility wrapper intentionally accept timeout values.
+ignore = ["D", "COM812", "TC001", "ASYNC109"]
 
 [tool.ruff.lint.flake8-tidy-imports.banned-api]
 "asyncio.wait_for".msg = "Use zmqtt._internal._compat.wait_for: before Python 3.12 asyncio.wait_for can hide a cancellation"

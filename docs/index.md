@@ -1,6 +1,6 @@
 # zmqtt
 
-Pure asyncio MQTT 3.1.1 and 5.0 for Python 3.10+.
+Pure asyncio MQTT 3.1.1 and 5.0 for Python 3.11+.
 
 zmqtt provides application-facing subscriptions rather than one client-wide
 message stream: each `Subscription` owns its filters, bounded queue,
