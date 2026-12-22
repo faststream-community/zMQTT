@@ -37,6 +37,16 @@ def test_non_positive_mqtt_connect_timeout_raises(bad: float) -> None:
         create_client("localhost", mqtt_connect_timeout=bad)
 
 
+def test_mqtt_v311_persistent_session_requires_client_id() -> None:
+    with pytest.raises(ValueError, match=r"clean_session=False requires a non-empty client_id"):
+        create_client("localhost", clean_session=False)
+
+
+def test_mqtt_v5_allows_empty_client_id_with_clean_start_disabled() -> None:
+    client = create_client("localhost", clean_session=False, version="5.0")
+    assert isinstance(client, MQTTClient)
+
+
 def test_create_client_accepts_will() -> None:
     will = Will(
         topic="status/client",
@@ -250,6 +260,7 @@ async def test_detach_survives_reconnect_before_first_publish(
 
     client = MQTTClient(
         "localhost",
+        client_id="reconnect-test",
         version=version,
         clean_session=False,
         session_expiry_interval=60 if version == "5.0" else 0,
