@@ -31,9 +31,8 @@ def test_topic_wildcard_plus_raises() -> None:
         validate_publish("sensors/+/temperature")
 
 
-def test_topic_dollar_mid_raises() -> None:
-    with pytest.raises(MQTTInvalidTopicError, match=r"\$"):
-        validate_publish("sensors/$SYS/data")
+def test_topic_dollar_mid() -> None:
+    validate_publish("homie/device/$state")
 
 
 def test_filter_valid_exact() -> None:
@@ -76,9 +75,9 @@ def test_filter_plus_partial_level_raises() -> None:
         validate_subscribe_topic("sensors/temp+/data")
 
 
-def test_filter_dollar_mid_raises() -> None:
-    with pytest.raises(MQTTInvalidTopicError, match=r"\$"):
-        validate_subscribe_topic("sensors/$SYS/data")
+@pytest.mark.parametrize("topic_filter", ["homie/+/$state", "$share/group/$SYS/#"])
+def test_filter_dollar_mid(topic_filter: str) -> None:
+    validate_subscribe_topic(topic_filter)
 
 
 def test_response_topic_valid() -> None:
@@ -100,6 +99,5 @@ def test_response_topic_wildcard_plus_raises() -> None:
         validate_response_topic("reply/+/inbox")
 
 
-def test_response_topic_dollar_mid_raises() -> None:
-    with pytest.raises(MQTTInvalidTopicError, match=r"\$"):
-        validate_response_topic("reply/$sys/data")
+def test_response_topic_dollar_mid() -> None:
+    validate_response_topic("reply/$sys/data")
