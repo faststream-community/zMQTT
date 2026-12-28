@@ -107,7 +107,7 @@ async with create_client("broker.example.com", port=8883, tls=ctx) as client:
 | `keepalive` | `60` | Keepalive interval in seconds |
 | `clean_session` | `True` | Discard broker-side session on connect |
 | `username` | `None` | MQTT username |
-| `password` | `None` | MQTT password |
+| `password` | `None` | MQTT password; on 3.1.1 it requires `username` |
 | `will` | `None` | Last Will published after an unexpected connection loss |
 | `tls` | `False` | TLS configuration (see above) |
 | `reconnect` | `ReconnectConfig()` | Reconnection behaviour — see [Reconnection](advanced/reconnection.md) |

@@ -37,6 +37,19 @@ def test_non_positive_mqtt_connect_timeout_raises(bad: float) -> None:
         create_client("localhost", mqtt_connect_timeout=bad)
 
 
+def test_mqtt_v311_rejects_password_without_username() -> None:
+    with pytest.raises(ValueError, match="requires a username"):
+        create_client("localhost", password="secret")  # noqa: S106
+
+
+def test_mqtt_v311_accepts_password_with_empty_username() -> None:
+    create_client("localhost", username="", password="secret")  # noqa: S106
+
+
+def test_mqtt_v5_accepts_password_without_username() -> None:
+    create_client("localhost", password="secret", version="5.0")  # noqa: S106
+
+
 def test_create_client_accepts_will() -> None:
     will = Will(
         topic="status/client",
