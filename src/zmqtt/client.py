@@ -606,6 +606,7 @@ class MQTTClient:
                 existing session state on connect.
             username: Optional username for broker authentication.
             password: Optional plain-text password for broker authentication.
+                MQTT 3.1.1 requires *username* to be set as well.
             will: Last Will published by the broker if the connection closes
                 unexpectedly.
             tls: TLS configuration. Pass ``True`` for default TLS, an
@@ -662,8 +663,9 @@ class MQTTClient:
         attempt, including reconnects.
 
         Raises:
-            ValueError: If a CONNECT property value is out of range or a User
-                Property string is not a valid MQTT UTF-8 string.
+            ValueError: If a CONNECT property value is out of range, a User
+                Property string is not a valid MQTT UTF-8 string, or *password*
+                is set without *username* on MQTT 3.1.1.
             TypeError: If *user_properties* holds anything but string pairs.
             RuntimeError: If an MQTT 5.0-only option is used with MQTT 3.1.1.
         """
@@ -679,6 +681,9 @@ class MQTTClient:
         if will is not None and will.properties is not None and version != "5.0":
             msg = "will properties require MQTT 5.0"
             raise RuntimeError(msg)
+        if version == "3.1.1" and password is not None and username is None:
+            msg = "MQTT 3.1.1 requires a username when a password is set"
+            raise ValueError(msg)
         self._connect_properties = _build_connect_properties(
             version,
             session_expiry_interval=session_expiry_interval,
