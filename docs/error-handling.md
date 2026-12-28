@@ -172,7 +172,6 @@ before any I/O — in `publish()`, `subscribe()`, and `request()`.
 
 - Must not be empty.
 - Must not contain `+` or `#` (wildcards are for filters only).
-- `$` is only valid as the very first character.
 
 ```python
 from zmqtt import MQTTInvalidTopicError
@@ -189,7 +188,6 @@ except MQTTInvalidTopicError as e:
 - `#` must be the last character and, if not the only character, must be
   preceded by `/`.
 - `+` must occupy an entire level (e.g. `a/+/b` is valid; `a/temp+/b` is not).
-- `$` is only valid as the very first character.
 
 ```python
 try:

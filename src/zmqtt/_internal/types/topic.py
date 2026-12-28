@@ -8,17 +8,11 @@ def validate_publish(topic: str) -> None:
     if "#" in topic or "+" in topic:
         msg = f"Wildcards not allowed in publish topic: {topic!r}"
         raise MQTTInvalidTopicError(msg)
-    if "$" in topic[1:]:
-        msg = f"'$' is only valid as the first character of a topic: {topic!r}"
-        raise MQTTInvalidTopicError(msg)
 
 
 def validate_subscribe_topic(topic: str) -> None:
     if not topic:
         msg = "Topic filter must not be empty"
-        raise MQTTInvalidTopicError(msg)
-    if "$" in topic[1:]:
-        msg = f"'$' is only valid as the first character of a topic filter: {topic!r}"
         raise MQTTInvalidTopicError(msg)
     if "#" in topic:
         idx = topic.index("#")
